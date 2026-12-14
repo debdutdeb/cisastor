@@ -4,6 +4,7 @@ add_library(cisastor_testing STATIC
     functions.c
     testing_t.c
     shell.c
+	testing.c
 )
 
 target_include_directories(cisastor_testing PUBLIC

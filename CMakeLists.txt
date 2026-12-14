@@ -12,7 +12,6 @@ add_subdirectory(libs/data)
 
 add_subdirectory(libs/progressbar)
 add_subdirectory(libs/mover)
-add_subdirectory(examples)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Choose the type of build." FORCE)
