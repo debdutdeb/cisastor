@@ -1,8 +1,8 @@
 #pragma once
 
-#include "arena.h"
-#include "macros.h"
 #include <stdint.h>
+
+#include "macros.h"
 
 struct iterator;
 struct array_list;
