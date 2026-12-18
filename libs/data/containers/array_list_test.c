@@ -5,7 +5,7 @@
 #include <string.h>
 
 IT(should_behave_like_normal_array) {
-  struct array_list_int *al = array_list_create_int();
+  struct array_list_int *al = array_list_int_create();
   cassert(al != NULL, "failed to create array_list of size 10");
   for (int i = 0; i < 10000; i++) {
     array_list_append_int(al, i);
@@ -25,7 +25,7 @@ typedef struct foo {
 array_list_init(foo);
 
 IT(should_behave_like_a_normal_array_for_custom_struct) {
-  struct array_list_foo *alf = array_list_create_foo();
+  struct array_list_foo *alf = array_list_foo_create();
   cassert(alf != NULL, "failed to create array_list for foo");
   for (int i = 0; i < 10000; i++) {
     foo f = {.prop1 = i, .prop3 = i};
@@ -40,16 +40,14 @@ IT(should_behave_like_a_normal_array_for_custom_struct) {
 }
 
 IT(should_be_created_with_custom_capacity) {
-  struct array_list_int *al = array_list_create_int_with_capacity(10);
+  struct array_list_int *al = array_list_int_create_with_capacity(10);
   cassert(al != NULL, "failed to create array_list with capacity 10");
-  cassert(array_list_get_capacity((struct array_list *)al) == 10,
-          "expected capacity 10");
-  cassert(array_list_get_length((struct array_list *)al) == 0,
-          "expected length 0");
+  cassert(array_list_int_get_capacity(al) == 10, "expected capacity 10");
+  cassert(array_list_int_get_length(al) == 0, "expected length 0");
 }
 
 IT(should_return_null_for_out_of_bounds_index) {
-  struct array_list_int *al = array_list_create_int();
+  struct array_list_int *al = array_list_int_create();
   cassert(array_list_get_int_at(al, 0) == NULL,
           "expected NULL for empty list index 0");
   cassert(array_list_get_int_at(al, -1) == NULL,
@@ -65,23 +63,21 @@ IT(should_return_null_for_out_of_bounds_index) {
 IT(should_reallocate_correctly) {
   size_t initial_capacity = 2;
   struct array_list_int *al =
-      array_list_create_int_with_capacity(initial_capacity);
-  cassert(array_list_get_capacity((struct array_list *)al) == initial_capacity,
+      array_list_int_create_with_capacity(initial_capacity);
+  cassert(array_list_int_get_capacity(al) == initial_capacity,
           "initial capacity mismatch");
 
   array_list_append_int(al, 1);
   array_list_append_int(al, 2);
-  cassert(array_list_get_length((struct array_list *)al) == 2,
-          "length should be 2");
-  cassert(array_list_get_capacity((struct array_list *)al) == 2,
-          "capacity should still be 2");
+  cassert(array_list_int_get_length(al) == 2, "length should be 2");
+  cassert(array_list_int_get_capacity(al) == 2, "capacity should still be 2");
 
   // This should trigger reallocation
   array_list_append_int(al, 3);
-  cassert(array_list_get_length((struct array_list *)al) == 3,
+  cassert(array_list_int_get_length(al) == 3,
           "length should be 3");
   // capacity growth happens with what is passed
-  cassert(array_list_get_capacity((struct array_list *)al) == 4,
+  cassert(array_list_int_get_capacity(al) == 4,
           "capacity should be 4 after realloc");
 
   for (int i = 0; i < 3; i++) {
@@ -91,25 +87,26 @@ IT(should_reallocate_correctly) {
 }
 
 IT(should_handle_empty_list_operations) {
-  struct array_list_int *al = array_list_create_int_with_capacity(0);
+  struct array_list_int *al = array_list_int_create_with_capacity(0);
   cassert(al != NULL, "failed to create array_list with capacity 0");
-  cassert(array_list_get_length((struct array_list *)al) == 0,
+  cassert(array_list_int_get_length(al) == 0,
           "length should be 0");
 
   extern const size_t default_capacity_growth;
-  size_t current_capacity = array_list_get_capacity((struct array_list *)al);
+  size_t current_capacity =
+      array_list_int_get_capacity(al);
   cassertf(current_capacity == default_capacity_growth,
            "expected capacity to default %zu, but got %zu\n",
            default_capacity_growth, current_capacity);
 }
 
 IT(should_handle_many_reallocations) {
-  struct array_list_int *al = array_list_create_int_with_capacity(1);
+  struct array_list_int *al = array_list_int_create_with_capacity(1);
   int num_elements = 1000;
   for (int i = 0; i < num_elements; i++) {
     array_list_append_int(al, i);
   }
-  cassert(array_list_get_length((struct array_list *)al) ==
+  cassert(array_list_int_get_length(al) ==
               (uint32_t)num_elements,
           "length mismatch after many reallocs");
   for (int i = 0; i < num_elements; i++) {
@@ -125,7 +122,7 @@ typedef struct large_struct {
 array_list_init(large_struct);
 
 IT(should_handle_large_elements) {
-  struct array_list_large_struct *al = array_list_create_large_struct();
+  struct array_list_large_struct *al = array_list_large_struct_create();
   int num_elements = 100;
   for (int i = 0; i < num_elements; i++) {
     large_struct ls = {.id = i};
@@ -133,8 +130,7 @@ IT(should_handle_large_elements) {
     array_list_append_large_struct(al, ls);
   }
 
-  cassert(array_list_get_length((struct array_list *)al) ==
-              (uint32_t)num_elements,
+  cassert(array_list_large_struct_get_length(al) == (uint32_t)num_elements,
           "length mismatch for large elements");
   for (int i = 0; i < num_elements; i++) {
     large_struct *ls = array_list_get_large_struct_at(al, i);
@@ -148,7 +144,7 @@ IT(should_handle_large_elements) {
 }
 
 IT(should_return_pointer_to_appended_element) {
-  struct array_list_int *al = array_list_create_int();
+  struct array_list_int *al = array_list_int_create();
   int val = 42;
   int *appended = array_list_append_int(al, val);
   cassert(appended != NULL, "append should return non-null pointer");
@@ -161,7 +157,7 @@ IT(should_return_pointer_to_appended_element) {
 
 IT(should_handle_maximum_capacity_growth) {
   // This is more of a stress test for realloc logic with small increments
-  struct array_list_int *al = array_list_create_int_with_capacity(0);
+  struct array_list_int *al = array_list_int_create_with_capacity(0);
   // NOTE
   // changing test after a refactor of code, so not changing how I create the
   // array_list to begin with
@@ -172,7 +168,7 @@ IT(should_handle_maximum_capacity_growth) {
     // 5 -> 10 -> 15 ...
     size_t expected_cap =
         ((i / default_capacity_growth) + 1) * default_capacity_growth;
-    size_t current_cap = array_list_get_capacity((struct array_list *)al);
+    size_t current_cap = array_list_int_get_capacity(al);
     cassertf(current_cap == expected_cap,
              "unexpected capacity at index %d, expected %zu got %zu\n", i,
              expected_cap, current_cap);
@@ -180,7 +176,7 @@ IT(should_handle_maximum_capacity_growth) {
 }
 
 IT(should_append_to_list_created_with_zero_capacity) {
-  struct array_list_int *al = array_list_create_int_with_capacity(0);
+  struct array_list_int *al = array_list_int_create_with_capacity(0);
   cassert(al != NULL, "failed to create array_list with capacity 0");
   cassert(array_list_append_int(al, 100) != NULL, "append failed");
   int *v = array_list_get_int_at(al, 0);
@@ -190,7 +186,7 @@ IT(should_append_to_list_created_with_zero_capacity) {
 
 IT(should_append_own_element_while_growing) {
   // capacity 1: the second append reallocates while data points into the list
-  struct array_list_int *al = array_list_create_int_with_capacity(1);
+  struct array_list_int *al = array_list_int_create_with_capacity(1);
   cassert(al != NULL, "failed to create array_list with capacity 1");
   array_list_append_int(al, 7);
   for (int i = 1; i < 100; i++) {
@@ -205,9 +201,9 @@ IT(should_append_own_element_while_growing) {
 }
 
 IT(should_destroy_list_and_accept_null) {
-  struct array_list_int *al = array_list_create_int();
+  struct array_list_int *al = array_list_int_create();
   cassert(al != NULL, "failed to create array_list");
   array_list_append_int(al, 1);
-  array_list_destroy((struct array_list *)al);
+  array_list_int_destroy(al);
   array_list_destroy(NULL);
 }

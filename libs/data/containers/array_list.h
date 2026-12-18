@@ -38,12 +38,12 @@ struct array_list {
 // Read examples/array_list.c for more.
 #define array_list_init(type)                                                  \
   typedef struct array_list array_list_##type;                                 \
-  static inline struct array_list_##type *array_list_create_##type() {         \
+  static inline struct array_list_##type *array_list_##type##_create() {       \
     return cast(struct array_list_##type *, array_list_create(sizeof(type)));  \
   }                                                                            \
                                                                                \
   static inline struct array_list_##type *                                     \
-  array_list_create_##type##_with_capacity(size_t capacity) {                  \
+  array_list_##type##_create_with_capacity(size_t capacity) {                  \
     return cast(struct array_list_##type *,                                    \
                 array_list_create_with_capacity(sizeof(type), capacity));      \
   }                                                                            \
@@ -64,12 +64,18 @@ struct array_list {
     return cast(type *,                                                        \
                 array_list_append(cast(struct array_list *, al), &data));      \
   }                                                                            \
-  static inline type *iterator_element_##type(struct iterator *it) {           \
-    return cast(type *, iterator_element(it));                                 \
+  static inline size_t array_list_##type##_get_length(                         \
+      struct array_list_##type *al) {                                          \
+    return array_list_get_length(cast(struct array_list *, al));               \
+  }                                                                            \
+  static inline size_t array_list_##type##_get_capacity(                       \
+      struct array_list_##type *al) {                                          \
+    return array_list_get_capacity(cast(struct array_list *, al));             \
+  }                                                                            \
+  static inline void array_list_##type##_destroy(                               \
+      struct array_list_##type *al) {                                          \
+    array_list_destroy(cast(struct array_list *, al));                         \
   }
-
-// Default capacity, and growth step, used when none (or 0) is given.
-extern const size_t default_capacity_growth;
 
 // Create an array list with size specified, returns NULL if fails
 // This is the same as calling array_list_create_with_capacity with capacity set
