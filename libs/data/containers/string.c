@@ -1,5 +1,4 @@
 #include "string.h"
-#include "arena.h"
 #include "iterator.h"
 
 #include <string.h>
@@ -9,7 +8,7 @@
 
 string *string_create(const char *const c) {
   size_t n = strlen(c);
-  struct array_list_char *al = array_list_create_char_with_capacity(n);
+  struct array_list_char *al = array_list_char_create_with_capacity(n);
   const char *buffer = c;
   while (*buffer != 0)
     array_list_append_char(al, *(buffer++));
@@ -21,7 +20,7 @@ string *string_from_array_list(struct array_list_char *al) { return al; }
 string *string_concat(const string *const str1, const string *const str2) {
   size_t n1 = string_length(str1);
   size_t n2 = string_length(str2);
-  struct array_list_char *res = array_list_create_char_with_capacity(n1 + n2);
+  struct array_list_char *res = array_list_char_create_with_capacity(n1 + n2);
 
   for (size_t i = 0; i < n1; i++) {
     string_append_char(res, string_char_at(str1, i));
@@ -32,13 +31,12 @@ string *string_concat(const string *const str1, const string *const str2) {
   return res;
 }
 
-string *string_substring(const string *const str, int idx1, int idx2) {
-  string *substring = string_create("");
+string *string_substring(const string *const str, size_t idx1, size_t idx2) {
+  string *substring =
+      string_from_array_list(array_list_char_create_with_capacity(idx2 - idx1));
   size_t len = string_length(str);
-  if (idx1 < 0)
-    idx1 = 0;
-  if (idx2 > (int)len)
-    idx2 = (int)len;
+  if (idx2 > len)
+    idx2 = len;
 
   for (int i = idx1; i < idx2; i++) {
     string_append_char(substring, string_char_at(str, i));
@@ -64,10 +62,7 @@ int string_cmp(const string *const str1, const string *const str2) {
 }
 
 char *string_to_primitive(string *str) {
-  size_t n = string_length(str);
-  char *c = string_create_empty(n);
-  memcpy(c, to_array_list(str)->region, n);
-  return c;
+	return null; // TODO
 }
 
 char *const string_to_primitive_underlying(string *str) {
